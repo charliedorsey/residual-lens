@@ -400,15 +400,8 @@ It is:
 4. create adversarial or hostile cases that separate those candidates;
 5. demand quantitative prediction on settings not used to formulate the law;
 6. derive or connect the winning predicate to known mathematics where possible;
-7. define
-   ```math
-   S_{k+1}=S_k+\widehat{R}_k;
-   ```
-
-8. inspect
-   ```math
-   R_{k+1}=D-S_{k+1}.
-   ```
+7. define $S_{k+1}=S_k+\widehat{R}_k$;
+8. inspect $R_{k+1}=D-S_{k+1}$.
 
 The scientific object is therefore not a fixed dataset.
 
