@@ -235,6 +235,7 @@ const PALETTES={
 };
 
 let DSKEY="grammar",D=DATASETS[DSKEY],DIMSET={},cur=0,mode="overlay",isoAx="lum",gain=1.2,fine=6,labelMode="none",palKey="true";
+let userPicked=false;   // true once the reader (or the URL) names a dataset
 let AX={lum:{pos:"magnitude",neg:"none"},rg:{pos:"signed",neg:"none"},by:{pos:"gradient",neg:"none"}};
 const SUBS=[1,1,2,3,5,8,14,22];
 
@@ -375,12 +376,14 @@ function clab(b){return D.colLabels[b]==null?String(b):String(D.colLabels[b]);}
 function loadDS(){D=normalizeDS(DATASETS[DSKEY]);cur=0;
   document.getElementById('dsTag').textContent=D.name.split('·')[0].trim();
   document.getElementById('prov').textContent=D.prov||'';buildPeel();fillPoles();render();}
-document.getElementById('dataset').onchange=e=>{DSKEY=e.target.value;
+document.getElementById('dataset').onchange=e=>{DSKEY=e.target.value;userPicked=true;
   if(!DSKEY.startsWith('loaded:'))history.replaceState(null,'','#'+encodeURIComponent(DSKEY));
   loadDS();};
 /* #dataset-key in the URL deep-links to a dataset, so a view is shareable */
 function applyHash(){const k=decodeURIComponent(location.hash.slice(1));
-  if(!k||!DATASETS[k]||k===DSKEY)return;DSKEY=k;document.getElementById('dataset').value=k;loadDS();}
+  if(!k||!DATASETS[k])return false;userPicked=true;
+  if(k===DSKEY)return true;
+  DSKEY=k;document.getElementById('dataset').value=k;loadDS();return true;}
 document.getElementById('isoAx').onchange=e=>{isoAx=e.target.value;render();};
 document.getElementById('labelMode').onchange=e=>{labelMode=e.target.value;render();};
 document.getElementById('gain').oninput=e=>{gain=+e.target.value;render();};
@@ -390,12 +393,16 @@ document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById('fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const obj=JSON.parse(rd.result);
     if(!Array.isArray(obj.layers)||!obj.layers.length||!Array.isArray(obj.layers[0].grid))throw new Error("need {layers:[{grid:[[...]]}]}");
-    const key='loaded:'+(obj.name||f.name);DSKEY=registerDS(key,obj);fillDatasets();loadDS();document.getElementById('fileHint').textContent='loaded '+f.name;
+    const key='loaded:'+(obj.name||f.name);DSKEY=registerDS(key,obj);userPicked=true;fillDatasets();loadDS();document.getElementById('fileHint').textContent='loaded '+f.name;
   }catch(err){document.getElementById('fileHint').textContent='couldn\u2019t load: '+err.message;}};rd.readAsText(f);};
 
 /* bundled datasets in data/ — fetched when the page is served over http(s).
    opening index.html straight off disk blocks fetch, so we fall back to the file picker. */
 const BUNDLED=[{key:"gas210",url:"data/gas210_relative_path_viewer.json"}];
+/* the field this project is actually about. it arrives by fetch, so the built-in
+   grammar dataset paints first and we swap once gas210 lands — unless the URL named
+   a dataset or the reader already chose one. */
+const PREFERRED="gas210";
 async function loadBundled(){
   let n=0;
   for(const b of BUNDLED){
@@ -403,7 +410,9 @@ async function loadBundled(){
       if(!Array.isArray(o.layers)||!o.layers.length)continue;registerDS(b.key,o);n++;
     }catch(e){/* file:// or offline — not an error worth shouting about */}
   }
-  if(n){fillDatasets();applyHash();}
+  if(n){fillDatasets();applyHash();
+    if(!userPicked&&DATASETS[PREFERRED]&&DSKEY!==PREFERRED){
+      DSKEY=PREFERRED;document.getElementById('dataset').value=PREFERRED;loadDS();}}
   else if(location.protocol==="file:")
     document.getElementById('fileHint').textContent='bundled datasets need http — serve the folder, or pick data/*.json above';
 }

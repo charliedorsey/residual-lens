@@ -8,6 +8,22 @@ observations into testable hypotheses.
 
 ![The Residual Lens viewer showing a 40×40 relative path field for wheel 210](assets/screenshot.png)
 
+> **Came from LinkedIn, looking for the eighteen dark points?** Open the
+> [viewer](https://charliedorsey.github.io/residual-lens/) — it starts on the W210 field.
+> Click the third peel step, **relative path field**. On the right, switch **overlay all**
+> to **isolate one**, set the luminance channel's **light** pole to *— none —* and its
+> **dark** pole to **gradient**, and drag **fineness** down to `grid`.
+>
+> Thirteen dark cells jump out, and every one is a pair of gaps sharing a prime factor
+> that wheel 210 does not contain: (22,44) and (66,66) share 11, (26,52) and (78,26)
+> share 13. Nothing told the viewer about divisibility — the gradient channel found them
+> because they are local exceptions to a smooth field.
+>
+> The other five of the eighteen (the 17s and 19s) sit just under the threshold. Raise
+> **contrast** and they arrive — but so do the corner cells (2,80) and (80,2), which are
+> the edge of the measured window, not arithmetic. Telling those two kinds of dark point
+> apart is the entire subject of [The Eye in the Loop](docs/the-eye-in-the-loop.md).
+
 Three names, three layers:
 
 | | |
@@ -134,12 +150,17 @@ layers may have different shapes, as long as they share the label arrays.
 
 ## Bundled datasets
 
+- **[W210 relative path field](data/gas210_relative_path_viewer.json)** *(default)* — a 40×40 field
+  of consecutive-prime gap pairs `(d1, d2)` on wheel 210, support-normalized, peeled connected gas →
+  same-sum component → path field. This is the field the eighteen dark points were found in; the
+  third layer is the one that shows them.
 - **prime grammar · mod-30 transition** (built into `index.html`) — the 8×8 residue-class transition
   matrix measured on 8,000,000 consecutive primes, peeled raw → scaffold → residual → base half-gap
   → the 36 irreducible constants.
-- **[W210 relative path field](data/gas210_relative_path_viewer.json)** — a 40×40 field of
-  consecutive-prime gap pairs `(d1, d2)` on wheel 210, support-normalized, peeled connected gas →
-  same-sum component → path field. This is the field the eighteen dark points were found in.
+
+The W210 field arrives by `fetch`, so the grammar matrix paints first and the viewer swaps once W210
+lands — unless the URL names a dataset or you have already chosen one. Over `file://`, where `fetch`
+is blocked, the grammar matrix is what you get.
 
 ## Repository layout
 
