@@ -29,23 +29,26 @@ The surprising lesson was that visualization worked best not as a presentation l
 
 The starting object was a tensor of consecutive-prime residue transitions. At order three, a cell records an observed triple
 
-$$
+```math
 (a,b,c),
-$$
+```
+
 or, in gap coordinates,
 
-$$
+```math
 d_1=b-a,\qquad d_2=c-b.
-$$
+```
+
 A first-order Markov model predicts the third state using only the second. Subtracting that prediction produces a connected residual:
 
-$$
+```math
 R_{\mathrm{data}}
 =
 T_{\mathrm{data}}
 -
 M_1(T_{\mathrm{data}}).
-$$
+```
+
 This residual was large, stable, and highly structured. It initially looked like a new higher-order object—informally, a “gas” sitting above the lower-order grammar.
 
 The methodological decision was to **look at the residual directly** rather than immediately summarize it by scalar statistics.
@@ -91,9 +94,10 @@ They were real arithmetic geometry, but they were **not residual structure**.
 
 Every black cell was exactly a mod-3 inadmissibility:
 
-$$
+```math
 \{0,d_1,d_1+d_2\}
-$$
+```
+
 occupied all three residue classes modulo $3$, so no translation could make all three positions prime.
 
 The display had rendered unsupported cells as black. The eye quite reasonably interpreted the resulting lattice as signal.
@@ -116,9 +120,10 @@ Again, the first interpretation would have been wrong.
 
 The line was exactly
 
-$$
+```math
 h_1+h_2=78,
-$$
+```
+
 the boundary of the finite-span experiment. The gray half contained no observations at all.
 
 This established a second rule:
@@ -141,13 +146,14 @@ The successful description was exact.
 
 For wheel $W=210$, every one of the eighteen admissible dark cells satisfied
 
-$$
+```math
 \exists\,p\nmid W
 \quad\text{such that}\quad
 p\mid d_1
 \quad\text{and}\quad
 p\mid d_2.
-$$
+```
+
 In words:
 
 > **the two legs share a prime factor that is outside the wheel.**
@@ -161,9 +167,10 @@ Inside the displayed window, the points decomposed by outside prime:
 
 Total:
 
-$$
+```math
 7+7+2+2=18.
-$$
+```
+
 Under the symmetry $d_1\leftrightarrow d_2$, those eighteen ordered cells collapse to ten unordered orbits.
 
 This is a useful example of how the human and machine roles differ. The eye’s approximate report—“about eleven magnitude islands”—was not penalized for being off by one. Its job was to locate a discrete phenomenon. The machine then replaced the visual count with the invariant statement: **18 ordered cells, 10 swap orbits, one exact divisibility predicate**.
@@ -208,9 +215,10 @@ The distinction is important. Pattern recognition becomes research only when the
 
 A second visual phenomenon involved total span
 
-$$
+```math
 s=d_1+d_2.
-$$
+```
+
 On the primorial wheel $210=2\cdot3\cdot5\cdot7$, positive span residuals began appearing when the largest prime factor of $s$ reached the smallest prime missing from the wheel, $11$.
 
 A second primorial wheel appeared to shift the threshold in the expected way.
@@ -224,16 +232,18 @@ Two hypotheses were still indistinguishable:
 
 The wheel
 
-$$
+```math
 2730=2\cdot3\cdot5\cdot7\cdot13
-$$
+```
+
 was chosen because it tears those hypotheses apart. Its smallest missing prime is $11$, but $13$ is already inside the wheel.
 
 The span
 
-$$
+```math
 26=2\cdot13
-$$
+```
+
 therefore makes opposite predictions:
 
 - threshold rule: positive, because $13\ge11$;
@@ -259,17 +269,19 @@ That suggested replacing a binary feature with the local singular-series factor 
 
 For an unsieved prime $p\nmid W$, when $p\mid s$, the two endpoints of the three-point configuration collide modulo $p$. The relevant local enhancement is
 
-$$
+```math
 \frac{p-2}{p-3}.
-$$
+```
+
 This led to the frozen score
 
-$$
+```math
 B_W(s)
 =
 \sum_{\substack{p\mid s\\p\nmid W}}
 \log\frac{p-2}{p-3}.
-$$
+```
+
 The logarithm simply turns the product of local factors into a sum.
 
 The same formula then predicted measured span-residual magnitude on three different wheels:
@@ -292,22 +304,24 @@ At each step the description became less phenomenological and more structural.
 
 Another visual transformation was to average the connected field over equal values of
 
-$$
+```math
 s=d_1+d_2.
-$$
+```
+
 In a small-gap window, this same-sum component accounted for most of the visible squared energy.
 
 Subtracting it produced a second field: configurations with the same endpoint displacement, but different decompositions into two consecutive gaps.
 
 Conceptually this suggested a decomposition:
 
-$$
+```math
 \boxed{
 \text{where did you end up?}
 \;\oplus\;
 \text{how did you get there?}
 }
-$$
+```
+
 The first coordinate is the endpoint span $s$.
 
 The second is the split $(d_1,d_2)$ conditional on $s$.
@@ -332,21 +346,24 @@ For physical total span at most $78$, the comparison used more than three billio
 
 The coefficient-one theoretical residual matched the observed connected residual with cosine approximately
 
-$$
+```math
 0.9999645.
-$$
+```
+
 Subtracting it removed about
 
-$$
+```math
 99.993\%
-$$
+```
+
 of the squared residual energy.
 
 The fitted scale, if one was allowed, was essentially one:
 
-$$
+```math
 1.000046.
-$$
+```
+
 The span-sign phenomenon present in both data and theory collapsed to chance-like behavior after subtraction. The previously spectacular opposite/gap-swap symmetry likewise disappeared from the remainder.
 
 This is the closure condition of the method:
@@ -369,9 +386,10 @@ This suggests a general philosophy for computational mathematics.
 
 Suppose the current scaffold is $S_k$, the data are $D$, and the residual is
 
-$$
+```math
 R_k=D-S_k.
-$$
+```
+
 The next research cycle is not primarily “find a pattern in $D$.”
 
 It is:
@@ -383,13 +401,15 @@ It is:
 5. demand quantitative prediction on settings not used to formulate the law;
 6. derive or connect the winning predicate to known mathematics where possible;
 7. define
-   $$
+   ```math
    S_{k+1}=S_k+\widehat{R}_k;
-   $$
+   ```
+
 8. inspect
-   $$
+   ```math
    R_{k+1}=D-S_{k+1}.
-   $$
+   ```
+
 The scientific object is therefore not a fixed dataset.
 
 It is a **sequence of increasingly honest residuals**.
@@ -471,13 +491,14 @@ Translate the report into testable predicates.
 
 For a point field this may include:
 
-$$
+```math
 p\mid d_1,\quad
 p\mid d_2,\quad
 p\mid(d_1+d_2),\quad
 p\mid(d_1-d_2),\quad
 p\mid\gcd(d_1,d_2),
-$$
+```
+
 along with symmetry, orbit, support, and normalization hypotheses.
 
 ### Stage E — Design a hostile case
@@ -573,9 +594,10 @@ Machine asks whether those points are characterized by:
 
 All eighteen satisfy:
 
-$$
+```math
 \exists p\nmid W:\quad p\mid d_1,\;p\mid d_2.
-$$
+```
+
 No other admissible cells in the window do.
 
 ### Mechanism
@@ -632,7 +654,7 @@ The loop therefore has an unusual success criterion. A good discovery makes the 
 
 The ideal sequence is:
 
-$$
+```math
 \boxed{
 \text{eye phenomenon}
 \rightarrow
@@ -648,7 +670,8 @@ $$
 \rightarrow
 \text{new residual}
 }
-$$
+```
+
 In the consecutive-prime case, one particularly satisfying instance was:
 
 > **eye phenomenon → hostile wheel → local factor → quantitative cross-wheel prediction → full HL3 absorption**
