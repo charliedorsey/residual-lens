@@ -32,7 +32,10 @@ survivor back into the scaffold. The field is re-rendered, and the pattern shoul
 > see → name → permute → discriminate → derive → subtract → look again
 
 The full argument, and a worked example from consecutive-prime residue wheels, is in
-[The Eye in the Loop](docs/the-eye-in-the-loop.md).
+[The Eye in the Loop](docs/the-eye-in-the-loop.md). The prior art both rest on — the
+consecutive-prime residue bias, the Hardy–Littlewood conjectures, opponent-process colour
+theory, Tukey's subtractive loop — is set out in [Works cited](CITATIONS.md), which says
+what each reference is cited *for*.
 
 ## How it works
 
@@ -144,6 +147,7 @@ layers may have different shapes, as long as they share the label arrays.
 index.html    the viewer — self-contained, no dependencies
 data/         bundled datasets (JSON)
 docs/         The Eye in the Loop — the methods vignette
+CITATIONS.md  works cited, with what each reference is cited for
 assets/       screenshot
 ```
 

@@ -4,6 +4,9 @@
 > This is the research method behind [Residual Lens](../README.md). The tool in this repository is the
 > instrument described in §2 — the viewer that maps a residual field onto opponent visual channels.
 > Read this first if you want to know *why* the viewer is built the way it is.
+>
+> Prior art for the mathematics referenced below — Lemke Oliver–Soundararajan, Hardy–Littlewood,
+> Cramér–Granville, and the rest — is in [Works cited](../CITATIONS.md).
 
 ### Abstract
 
