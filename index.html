@@ -1,0 +1,413 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Residual Lens · Opponent Viewer</title>
+<meta name="description" content="Map up to six scalar dimensions of a residual field onto the eye's three opponent channels — light/dark, red/green, blue/yellow.">
+
+<style>
+:root{
+  --bg:#0e0f13; --panel:#161820; --panel2:#1c1f29; --line:#2b2f3c; --line2:#3a3f4f;
+  --ink:#e8e6df; --dim:#9a9aa4; --faint:#61626e; --accent:#c9a24b;
+  --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);padding:26px 20px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 20px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tag{font:500 11px/1 var(--mono);color:var(--accent);border:1px solid var(--line2);border-radius:999px;padding:4px 11px}
+.mech{color:var(--faint);font:500 11px/1 var(--mono);letter-spacing:.06em;margin:0 0 9px}
+.sub{color:var(--dim);font-size:12.5px;max-width:760px;margin:0}
+.prov{color:var(--faint);font:400 11px/1.5 var(--mono);margin:8px 0 0;max-width:820px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 16px}
+label.pick{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:7px}
+select,input[type=file]{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12px var(--sans)}
+select:focus,button:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:12px var(--sans);cursor:pointer}
+button:hover{background:var(--panel);border-color:var(--line2)}
+.peel{display:flex;gap:0;margin:0 0 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2)}
+.step{flex:1;padding:12px 14px;cursor:pointer;border-right:1px solid var(--line);min-width:0}
+.step:last-child{border-right:0}.step:hover{background:var(--panel)}
+.step.on{background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent)}
+.step .idx{font:600 10px/1 var(--mono);color:var(--faint);letter-spacing:.1em}
+.step .ttl{font:600 13px/1.25 var(--sans);margin:3px 0 2px}
+.step .dsc{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arrow{display:flex;align-items:center;padding:0 3px;color:var(--faint)}
+.stage{display:grid;grid-template-columns:minmax(0,auto) minmax(300px,1fr);gap:26px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+h2{font:600 15px/1.2 var(--sans);margin:0 0 3px}
+.pdesc{color:var(--dim);font-size:12px;margin:0 0 14px}
+.gridwrap{background:#0b0c10;border:1px solid var(--line);border-radius:12px;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:6px}
+.legend{font-size:11px;color:var(--dim);margin:11px 3px 0;font-family:var(--mono)}
+.readout{margin-top:8px;font-size:12px;color:var(--dim);min-height:20px;font-family:var(--mono)}
+.readout b{color:var(--accent);font-weight:600}
+.side>section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.lab{font:600 10px/1 var(--mono);color:var(--faint);letter-spacing:.09em;text-transform:uppercase;margin-bottom:11px}
+.mode{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:10px}
+.mode button{flex:1;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent}
+.mode button:last-child{border-right:0}
+.mode button.on{background:var(--panel2);box-shadow:inset 0 -2px 0 var(--accent)}
+.axis{border:1px solid var(--line);border-radius:9px;padding:10px;margin:9px 0;background:var(--panel2)}
+.axis.dim{opacity:.3}
+.axhd{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.axhd .chip{width:34px;height:11px;border-radius:3px;flex:none}
+.pole{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:11px}
+.pole span{flex:0 0 58px;color:var(--dim)}
+.pole select{flex:1}
+.iso{margin-top:8px;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.iso select{flex:1}
+.rowlbl{display:block;font-size:11px;color:var(--dim);margin:11px 0 4px}
+.rowlbl input[type=range]{width:100%}
+.pres .q{color:var(--accent);font-style:italic;margin-bottom:8px;font-size:11.5px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.pn{color:var(--ink)} td.pr{color:var(--accent);white-space:nowrap;font-family:var(--mono)} td.pd{color:var(--dim)}
+.verdict{margin-top:10px;padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.5}
+.verdict.candidate{background:rgba(201,162,75,.09);border:1px solid rgba(201,162,75,.28)}
+.verdict.null{background:rgba(90,143,208,.08);border:1px solid rgba(90,143,208,.25)}
+.verdict.lawful{background:rgba(95,170,106,.1);border:1px solid rgba(95,170,106,.3)}
+.foot{margin-top:30px;color:var(--faint);font:400 11px/1.7 var(--mono);max-width:900px}
+.foot b{color:var(--dim)}
+.filehint{font-size:11px;color:var(--faint);margin-top:6px;font-family:var(--mono)}
+</style></head>
+<body><div class="wrap">
+<header>
+  <h1>Residual Lens <span class="tag" id="dsTag">—</span></h1>
+  <p class="mech">opponent viewer · six scalar dimensions → three opponent channels</p>
+  <p class="sub">Peel a field into independent dimensions, map each onto one pole of the eye's three opponent channels — light/dark, red/green, blue/yellow — and let the visual system decode several at once. <b>Data color</b> chooses which dimension drives which channel; <b>display palette</b> chooses what colors that comes out as; <b>fineness</b> dissolves the grid into a smooth field.</p>
+  <p class="prov" id="prov"></p>
+</header>
+
+<div class="controls">
+  <label class="pick">dataset <select id="dataset"></select></label>
+  <label class="pick">load your own <input type="file" id="fileInput" accept="application/json,.json"></label>
+  <button id="exportBtn" title="Download the current dataset as JSON you can edit and reload">export current</button>
+  <span class="filehint" id="fileHint"></span>
+</div>
+
+<div class="peel" id="peel"></div>
+
+<div class="stage">
+  <div class="panel-col">
+    <h2 id="pTitle"></h2>
+    <p class="pdesc" id="pDesc"></p>
+    <div class="gridwrap"><canvas id="grid" width="520" height="520" role="img" aria-label="opponent-color field"></canvas></div>
+    <div class="legend" id="legend"></div>
+    <div class="readout" id="readout"><span style="color:var(--faint)">hover the field</span></div>
+  </div>
+  <div class="side">
+    <section>
+      <div class="lab">Data color · which dimension drives each channel</div>
+      <div class="mode" id="modeSw">
+        <button data-mode="overlay" class="on">overlay all</button>
+        <button data-mode="isolate">isolate one</button>
+      </div>
+      <div class="axis" data-ax="lum">
+        <div class="axhd"><span class="chip" id="chip-lum"></span>luminance · light vs dark</div>
+        <div class="pole"><span>light</span><select data-ax="lum" data-pole="pos"></select></div>
+        <div class="pole"><span>dark</span><select data-ax="lum" data-pole="neg"></select></div>
+      </div>
+      <div class="axis" data-ax="rg">
+        <div class="axhd"><span class="chip" id="chip-rg"></span>red vs green</div>
+        <div class="pole"><span>red</span><select data-ax="rg" data-pole="pos"></select></div>
+        <div class="pole"><span>green</span><select data-ax="rg" data-pole="neg"></select></div>
+      </div>
+      <div class="axis" data-ax="by">
+        <div class="axhd"><span class="chip" id="chip-by"></span>blue vs yellow</div>
+        <div class="pole"><span>blue</span><select data-ax="by" data-pole="pos"></select></div>
+        <div class="pole"><span>yellow</span><select data-ax="by" data-pole="neg"></select></div>
+      </div>
+      <div class="iso">isolate <select id="isoAx"><option value="lum">luminance</option><option value="rg">red/green</option><option value="by">blue/yellow</option></select></div>
+    </section>
+    <section>
+      <div class="lab">Display palette · how the data renders</div>
+      <select id="palette" style="width:100%"></select>
+      <label class="rowlbl">fineness &nbsp;<span id="fineVal" style="color:var(--faint)"></span>
+        <input type="range" id="fine" min="0" max="7" step="1" value="6"></label>
+      <label class="rowlbl">contrast
+        <input type="range" id="gain" min="0.5" max="3" step="0.1" value="1.2"></label>
+      <label class="pick" style="display:block;margin-top:10px">cell label
+        <select id="labelMode" style="width:100%;margin-top:4px">
+          <option value="value">numeric value</option>
+          <option value="none" selected>color only</option>
+        </select></label>
+    </section>
+    <section class="pres">
+      <div class="lab">Notes on this layer</div>
+      <div class="q" id="qual"></div>
+      <table id="probes"></table>
+      <div class="verdict" id="verdict"></div>
+    </section>
+  </div>
+</div>
+
+<p class="foot">
+<b>Data color vs display palette.</b> The channel contests (which dimension pushes light-vs-dark, red-vs-green, blue-vs-yellow) are the <i>data</i> mapping — fixed by your pole choices. The palette is a separate <i>display</i> choice: "true opponent" paints those contests in the actual retinal colors; the others remap the identical contests to different output colors without changing what the data means. <b>Fineness</b> subdivides: at 0 you see the raw cell grid; at max the colors interpolate between cell centers into a continuous field. <b>Load your own</b> JSON matching the exported shape.
+</p>
+</div>
+
+<script>
+/* ===== the recovered prime grammar (measured on 8,000,000 primes) ===== */
+const M8=[[0.046,0.229,0.187,0.156,0.125,0.100,0.088,0.069],[0.061,0.048,0.232,0.189,0.154,0.128,0.101,0.088],[0.077,0.069,0.049,0.232,0.191,0.156,0.127,0.100],[0.096,0.079,0.072,0.048,0.234,0.191,0.154,0.124],[0.142,0.091,0.076,0.066,0.048,0.231,0.189,0.156],[0.156,0.117,0.110,0.076,0.073,0.048,0.233,0.187],[0.190,0.178,0.117,0.091,0.079,0.068,0.048,0.229],[0.230,0.190,0.156,0.143,0.096,0.077,0.061,0.046]];
+const BASE8=[[15,3,5,6,8,9,11,14],[12,15,2,3,5,6,8,11],[10,13,15,1,3,4,6,9],[9,12,14,15,2,3,5,8],[7,10,12,13,15,1,3,6],[6,9,11,12,14,15,2,5],[4,7,9,10,12,13,15,3],[1,4,6,7,9,10,12,15]];
+const CLASSES=[1,7,11,13,17,19,23,29];
+const DICT={"17->1":-23.17,"29->13":-23.17,"23->7":-17.74,"19->11":-17.66,"1->29":-14.93,"1->23":-11.31,"7->29":-11.31,"13->11":-8.91,"19->17":-8.91,"1->19":-8.62,"11->29":-8.62,"1->7":-7.14,"23->29":-7.14,"19->7":-5.84,"23->11":-5.84,"29->1":-5.34,"1->11":-4.78,"19->29":-4.78,"7->23":-3.01,"7->13":-2.98,"17->23":-2.98,"11->13":-1.84,"17->19":-1.84,"1->17":-1.60,"13->29":-1.60,"17->11":0.62,"19->13":0.62,"11->1":0.76,"29->19":0.76,"7->17":1.19,"13->23":1.19,"11->11":2.45,"19->19":2.45,"13->1":2.60,"29->17":2.60,"23->1":3.04,"29->7":3.04,"11->17":3.86,"13->19":3.86,"7->11":4.03,"19->23":4.03,"17->7":4.27,"23->13":4.27,"7->1":5.42,"29->23":5.42,"1->1":8.49,"29->29":8.49,"13->13":8.50,"17->17":8.50,"7->7":9.11,"23->23":9.11,"11->19":9.72,"13->17":9.90,"13->7":9.98,"23->17":9.98,"11->7":10.90,"23->19":10.90,"7->19":11.06,"11->23":11.06,"19->1":12.32,"29->11":12.32,"1->13":12.37,"17->29":12.37,"17->13":13.56};
+function dictGrid(){const g=[];for(let a=0;a<8;a++){const r=[];for(let b=0;b<8;b++){const k=CLASSES[a]+"->"+CLASSES[b];r.push(k in DICT?DICT[k]/1000:0);}g.push(r);}return g;}
+function scaffoldGrid(){return M8.map(r=>r.map(()=>0.125));}   // the base law being subtracted: uniform 1/8 row-mean
+function residualGrid(){return M8.map(r=>r.map(v=>v-0.125));}  // raw MINUS scaffold
+
+const DATASETS={
+ grammar:{
+  name:"prime grammar · mod-30 transition (8M primes)",
+  prov:"measured on 8,000,000 consecutive primes (32.4M–179.4M). recovered from the Prime Gap Grammar doc.",
+  rowLabels:CLASSES.map(String),colLabels:CLASSES.map(String),
+  rowAxis:"prev residue class (mod 30) →",colAxis:"next residue class (mod 30) →",
+  layers:[
+   // ---- the three canonical peel steps: raw → scaffold → raw−scaffold ----
+   {idx:"01",title:"raw",desc:"the measured data: row-stochastic P(next|this).",grid:M8,unit:"p",
+    verdictClass:"candidate",verdictHTML:"<b>raw.</b> the 8×8 wheel matrix. advance ≈0.23, self-loops ≈0.048.",qual:"the field as measured.",
+    probes:[{p:"advance mass",r:"≈0.231",d:"dominant = next cyclic class"},{p:"self-loop",r:"≈0.048",d:"~5× rarer than advance"}]},
+   {idx:"02",title:"scaffold",desc:"the structure being subtracted: the uniform 1/8 row-mean baseline.",grid:scaffoldGrid(),unit:"p",
+    verdictClass:"candidate",verdictHTML:"<b>scaffold.</b> the known removable structure — flat 0.125 everywhere (each row sums to 1 over 8 classes).",qual:"what the raw is measured against.",
+    probes:[{p:"row-mean",r:"0.125",d:"uniform across all classes"},{p:"carries",r:"magnitude only",d:"no positional structure"}]},
+   {idx:"03",title:"raw − scaffold",desc:"the residual: what the baseline does NOT explain.",grid:residualGrid(),unit:"Δp",
+    verdictClass:"null",verdictHTML:"<b>residual.</b> raw minus scaffold. the advance band survives — the base removed magnitude, not position.",qual:"the live edge, post-strip.",
+    probes:[{p:"persistence",r:"structure survives",d:"strip removed magnitude, not position"},{p:"advance band",r:"still bright",d:"positional law lives here"}]},
+   // ---- further peels (deeper structure inside the residual) ----
+   {idx:"04",title:"base half-gap",desc:"modal half-gap per transition; gap = 2·(base+15k).",grid:BASE8.map(r=>r.map(v=>v/15)),unit:"base/15",
+    verdictClass:"lawful",verdictHTML:"<b>law.</b> every transition's half-gaps form an AP with common difference 15.",qual:"the revolution decomposition.",
+    probes:[{p:"AP structure",r:"diff 15",d:"93.9% of joint space forbidden"},{p:"corr(base,skip)",r:"−0.766",d:"small base → more skips"}]},
+   {idx:"05",title:"the 36 constants",desc:"per-transition skip deviation after all laws — the irreducible dictionary.",grid:dictGrid(),unit:"‰",
+    verdictClass:"null",verdictHTML:"<b>irreducible.</b> LOO R²=−0.098, split-half +0.975. 64→36 by anti-transpose symmetry.",qual:"the law/data boundary — the data floor.",
+    probes:[{p:"anti-transpose",r:"+0.983",d:"skip(a→b)=skip(30−b→30−a)"},{p:"leave-one-out",r:"R²=−0.098",d:"no cell predicts another"},{p:"split-half",r:"+0.975",d:"98% real signal"}]}
+  ]
+ }
+};
+
+/* ---------- derived dims from any grid ---------- */
+function absNorm(g){let hi=0;for(const r of g)for(const v of r)if(v!=null)hi=Math.max(hi,Math.abs(v));hi=hi||1;return g.map(r=>r.map(v=>v==null?null:Math.abs(v)/hi));}
+function minmax(g){let lo=Infinity,hi=-Infinity;for(const r of g)for(const v of r){if(v==null)continue;lo=Math.min(lo,v);hi=Math.max(hi,v);}const d=(hi-lo)||1;return g.map(r=>r.map(v=>v==null?null:(v-lo)/d));}
+function signFold(g){let hi=0;for(const r of g)for(const v of r)if(v!=null)hi=Math.max(hi,Math.abs(v));hi=hi||1;return g.map(r=>r.map(v=>v==null?null:0.5+0.5*(v/hi)));}
+function gradient(g){const nr=g.length,nc=g[0].length,o=[];for(let a=0;a<nr;a++){const row=[];for(let b=0;b<nc;b++){if(g[a][b]==null){row.push(null);continue;}let s=0,n=0;for(const p of [[1,0],[-1,0],[0,1],[0,-1]]){const aa=a+p[0],bb=b+p[1];if(aa>=0&&aa<nr&&bb>=0&&bb<nc&&g[aa][bb]!=null){s+=Math.abs(g[a][b]-g[aa][bb]);n++;}}row.push(n?s/n:0);}o.push(row);}return minmax(o);}
+function rowdev(g){return minmax(g.map(r=>{const vs=r.filter(v=>v!=null);const m=vs.reduce((x,y)=>x+y,0)/(vs.length||1);return r.map(v=>v==null?null:v-m);}));}
+function coldev(g){const nr=g.length,nc=g[0].length,mn=[];for(let b=0;b<nc;b++){let s=0,n=0;for(let a=0;a<nr;a++)if(g[a][b]!=null){s+=g[a][b];n++;}mn.push(n?s/n:0);}return minmax(g.map(r=>r.map((v,b)=>v==null?null:v-mn[b])));}
+function buildDims(L){const b=L.dims?Object.assign({},L.dims):{};const g=L.grid;b.magnitude=b.magnitude||absNorm(g);b.value=b.value||minmax(g);b.signed=b.signed||signFold(g);b.gradient=b.gradient||gradient(g);b.rowdev=b.rowdev||rowdev(g);b.coldev=b.coldev||coldev(g);return b;}
+
+/* ---------- palettes: EVERY palette is monotonic in luminance, so the SHAPE the eye
+   extracts is identical across palettes — only hue changes. brightness always tracks the
+   value t=(s+1)/2 (0=low/neg, 1=high/pos). hue is a tint applied at constant luminance so
+   sign is redundantly marked by color without ever bending the brightness curve. changing
+   palette recolors; it can NOT change the geometry. ---- */
+function lerp(a,b,t){return a+(b-a)*t;}
+/* tintedRamp: luminance L in [0..1] sets brightness; (lo,hi) are hue tints for the
+   dark and light ends. we blend toward the tint but then RENORMALIZE to the target
+   luminance, so hue never alters perceived brightness. */
+function relLum(c){return 0.299*c[0]+0.587*c[1]+0.114*c[2];}
+function ramp(t,loTint,hiTint){
+  t=Math.max(0,Math.min(1,t));
+  const L=lerp(18,238,t);                     // target luminance, monotonic
+  const tint=[lerp(loTint[0],hiTint[0],t),lerp(loTint[1],hiTint[1],t),lerp(loTint[2],hiTint[2],t)];
+  // mix gray(L) with tint, then rescale to hit luminance L exactly
+  const mix=[lerp(L,tint[0],0.55),lerp(L,tint[1],0.55),lerp(L,tint[2],0.55)];
+  const cur=relLum(mix)||1, k=L/cur;
+  return [Math.min(255,mix[0]*k),Math.min(255,mix[1]*k),Math.min(255,mix[2]*k)];
+}
+const PALETTES={
+  true:{name:"true opponent (retinal)",
+    lum:t=>ramp(t,[20,20,22],[244,244,238]),
+    rg:t=>ramp(t,[95,170,106],[214,96,82]),      // green(low/neg) -> red(high/pos), brightness monotonic
+    by:t=>ramp(t,[217,192,74],[90,143,208])},    // yellow -> blue
+  warmcool:{name:"warm / cool remap",
+    lum:t=>ramp(t,[24,24,30],[240,236,228]),
+    rg:t=>ramp(t,[70,120,196],[233,142,58]),     // blue -> orange
+    by:t=>ramp(t,[110,190,150],[206,74,140])},   // teal -> magenta
+  spectral:{name:"spectral remap",
+    lum:t=>ramp(t,[22,22,22],[238,238,238]),
+    rg:t=>ramp(t,[60,90,200],[222,66,66]),       // blue -> red
+    by:t=>ramp(t,[70,150,120],[250,214,90])},    // green -> yellow
+  mono:{name:"grayscale (all → gray)",
+    lum:t=>ramp(t,[20,20,20],[238,238,238]),
+    rg:t=>{const c=lerp(20,238,Math.max(0,Math.min(1,t)));return[c,c,c];},
+    by:t=>{const c=lerp(20,238,Math.max(0,Math.min(1,t)));return[c,c,c];}},
+  neon:{name:"neon on black",
+    lum:t=>ramp(t,[10,10,14],[250,250,255]),
+    rg:t=>ramp(t,[60,255,170],[255,60,120]),
+    by:t=>ramp(t,[240,255,80],[70,120,255])}
+};
+
+let DSKEY="grammar",D=DATASETS[DSKEY],DIMSET={},cur=0,mode="overlay",isoAx="lum",gain=1.2,fine=6,labelMode="none",palKey="true";
+let AX={lum:{pos:"magnitude",neg:"none"},rg:{pos:"signed",neg:"none"},by:{pos:"gradient",neg:"none"}};
+const SUBS=[1,1,2,3,5,8,14,22];
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function dimAt(name,a,b){if(name==="none")return null;const M=DIMSET[name];return(M&&M[a]&&M[a][b]!=null)?M[a][b]:null;}
+function contest(ax,a,b){
+  const p=dimAt(AX[ax].pos,a,b),n=dimAt(AX[ax].neg,a,b);
+  if(p==null&&n==null)return null;
+  let s;
+  if(AX[ax].neg==="none")s=(p==null?0:p)*2-1;
+  else if(AX[ax].pos==="none")s=-(((n==null?0:n))*2-1);
+  else s=(p==null?0:p)-(n==null?0:n);
+  return clamp(s*gain,-1,1);
+}
+function channelField(ax){const g=D.layers[cur].grid;const nr=g.length,nc=g[0].length,f=[];
+  for(let a=0;a<nr;a++){const row=[];for(let b=0;b<nc;b++)row.push(contest(ax,a,b));f.push(row);}return f;}
+function sampleField(field,fa,fb){
+  const nr=field.length,nc=field[0].length;
+  const a0=clamp(Math.floor(fa),0,nr-1),b0=clamp(Math.floor(fb),0,nc-1);
+  const a1=clamp(a0+1,0,nr-1),b1=clamp(b0+1,0,nc-1);
+  const ta=fa-a0,tb=fb-b0;
+  const pts=[[a0,b0,(1-ta)*(1-tb)],[a0,b1,(1-ta)*tb],[a1,b0,ta*(1-tb)],[a1,b1,ta*tb]];
+  let acc=0,w=0;for(const q of pts){const v=field[q[0]][q[1]];if(v!=null){acc+=v*q[2];w+=q[2];}}
+  return w>0?acc/w:null;
+}
+function colorFromChannels(sl,sr,sb){
+  const pal=PALETTES[palKey];
+  const t=s=>(s+1)/2;   // contest [-1,1] -> value [0,1]; palettes are monotonic in this
+  if(mode==="isolate"){const s={lum:sl,rg:sr,by:sb}[isoAx];if(s==null)return[20,22,28];return pal[isoAx](t(s));}
+  let R=14,G=15,B=20,any=false;
+  if(sl!=null){const c=pal.lum(t(sl));R+=c[0]*0.5;G+=c[1]*0.5;B+=c[2]*0.5;any=true;}
+  if(sr!=null){const c=pal.rg(t(sr));R+=c[0]*0.5;G+=c[1]*0.5;B+=c[2]*0.5;any=true;}
+  if(sb!=null){const c=pal.by(t(sb));R+=c[0]*0.5;G+=c[1]*0.5;B+=c[2]*0.5;any=true;}
+  return any?[R,G,B]:[20,22,28];
+}
+
+let RC={};
+function render(){
+  const L=D.layers[cur];DIMSET=buildDims(L);
+  document.getElementById('pTitle').textContent=L.title;
+  document.getElementById('pDesc').textContent=L.desc;
+  const g=L.grid;const nr=g.length,nc=g[0].length;
+  const flum=channelField("lum"),frg=channelField("rg"),fby=channelField("by");
+  const MARGIN=64, cellPx=clamp(Math.floor(430/Math.max(nr,nc)),16,52);
+  const gridW=nc*cellPx,gridH=nr*cellPx,totalW=MARGIN+gridW+18,totalH=MARGIN+gridH+18;
+  const cv=document.getElementById('grid'),dpr=window.devicePixelRatio||1;
+  cv.width=totalW*dpr;cv.height=totalH*dpr;cv.style.width=Math.min(totalW,600)+'px';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,totalW,totalH);
+
+  const sub=SUBS[fine]||1;
+  const px=gridW/(nc*sub),py=gridH/(nr*sub);
+  for(let ia=0;ia<nr*sub;ia++)for(let ib=0;ib<nc*sub;ib++){
+    const fa=sub===1?ia:(ia+0.5)/sub-0.5, fb=sub===1?ib:(ib+0.5)/sub-0.5;
+    let sl,sr,sb,defined;
+    if(sub===1){sl=flum[ia][ib];sr=frg[ia][ib];sb=fby[ia][ib];defined=g[ia][ib]!=null;}
+    else{const a0=clamp(Math.round(fa),0,nr-1),b0=clamp(Math.round(fb),0,nc-1);defined=g[a0][b0]!=null;
+      sl=sampleField(flum,fa,fb);sr=sampleField(frg,fa,fb);sb=sampleField(fby,fa,fb);}
+    if(!defined){ctx.fillStyle='#0b0c10';ctx.fillRect(MARGIN+ib*px,MARGIN+ia*py,px+0.6,py+0.6);continue;}
+    const c=colorFromChannels(sl,sr,sb);
+    ctx.fillStyle='rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
+    ctx.fillRect(MARGIN+ib*px,MARGIN+ia*py,px+0.6,py+0.6);
+  }
+  if(sub<=3){ctx.strokeStyle='rgba(0,0,0,0.28)';ctx.lineWidth=1;
+    for(let a=0;a<nr;a++)for(let b=0;b<nc;b++){if(g[a][b]==null)continue;ctx.strokeRect(MARGIN+b*cellPx+0.5,MARGIN+a*cellPx+0.5,cellPx,cellPx);}}
+  const mono=getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.fillStyle='#8b8c98';ctx.font='9px '+mono;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let b=0;b<nc;b++)ctx.fillText(clab(b).slice(0,10),MARGIN+b*cellPx+cellPx/2,MARGIN-14);
+  ctx.textAlign='end';
+  for(let a=0;a<nr;a++)ctx.fillText(rlab(a).slice(0,10),MARGIN-8,MARGIN+a*cellPx+cellPx/2);
+  ctx.fillStyle='#7b7c88';ctx.textAlign='center';ctx.fillText(D.colAxis,MARGIN+gridW/2,14);
+  ctx.save();ctx.translate(13,MARGIN+gridH/2);ctx.rotate(-Math.PI/2);ctx.fillText(D.rowAxis,0,0);ctx.restore();
+  if(labelMode==="value"&&cellPx>=24&&sub<=3){ctx.font='9px '+mono;ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let a=0;a<nr;a++)for(let b=0;b<nc;b++){const v=g[a][b];if(v==null)continue;const ls=flum[a][b];
+      ctx.fillStyle=(ls!=null&&ls>0.15)?'rgba(10,10,14,.85)':'rgba(255,255,255,.82)';
+      let t=(+v).toFixed(Math.abs(v)>=1?1:2).replace(/^0\./,'.').replace(/^-0\./,'-.');
+      ctx.fillText(t,MARGIN+b*cellPx+cellPx/2,MARGIN+a*cellPx+cellPx/2);}}
+  RC={MARGIN,cellPx,nr,nc,g,flum,frg,fby,totalW};
+
+  const dsc=ax=>AX[ax].pos+(AX[ax].neg!=="none"?(" − "+AX[ax].neg):"");
+  document.getElementById('legend').textContent=(mode==="isolate"?`isolating ${isoAx}: ${dsc(isoAx)}`:`lum[${dsc("lum")}]  rg[${dsc("rg")}]  by[${dsc("by")}]`)+`  ·  palette: ${PALETTES[palKey].name}`;
+  document.getElementById('qual').textContent=L.qual||'';
+  let pt='';for(const p of(L.probes||[]))pt+=`<tr><td class="pn">${p.p}</td><td class="pr">${p.r}</td><td class="pd">${p.d}</td></tr>`;
+  document.getElementById('probes').innerHTML=pt;
+  const vd=document.getElementById('verdict');vd.className='verdict '+(L.verdictClass||'candidate');vd.innerHTML=L.verdictHTML||'';
+  document.querySelectorAll('.axis').forEach(el=>el.classList.toggle('dim',mode==="isolate"&&el.dataset.ax!==isoAx));
+  document.getElementById('fineVal').textContent=fine===0?'grid':(fine>=6?'smooth':'');
+  updateChips();
+}
+function updateChips(){const pal=PALETTES[palKey];
+  const sw=ax=>{const n=pal[ax](0),m=pal[ax](0.5),p=pal[ax](1);
+    return`linear-gradient(90deg,rgb(${n.map(x=>x|0)}),rgb(${m.map(x=>x|0)}),rgb(${p.map(x=>x|0)}))`;};
+  document.getElementById('chip-lum').style.background=sw('lum');
+  document.getElementById('chip-rg').style.background=sw('rg');
+  document.getElementById('chip-by').style.background=sw('by');}
+
+document.getElementById('grid').addEventListener('mousemove',e=>{
+  if(!RC.cellPx)return;const cv=e.currentTarget,rect=cv.getBoundingClientRect();
+  const scale=RC.totalW/rect.width;const x=(e.clientX-rect.left)*scale,y=(e.clientY-rect.top)*scale;
+  const b=Math.floor((x-RC.MARGIN)/RC.cellPx),a=Math.floor((y-RC.MARGIN)/RC.cellPx);
+  if(a<0||b<0||a>=RC.nr||b>=RC.nc||RC.g[a][b]==null){document.getElementById('readout').innerHTML='<span style="color:var(--faint)">hover the field</span>';return;}
+  const parts=[["lum",RC.flum],["rg",RC.frg],["by",RC.fby]].map(pr=>{const s=pr[1][a][b];return s==null?null:`${pr[0]} ${s>=0?'+':''}${s.toFixed(2)}`;}).filter(Boolean);
+  document.getElementById('readout').innerHTML=`<b>${rlab(a)}</b> → <b>${clab(b)}</b>  val <b>${(+RC.g[a][b]).toFixed(4)}</b> · ${parts.join(' · ')}`;
+});
+
+function buildPeel(){const pb=document.getElementById('peel');pb.innerHTML='';
+  D.layers.forEach((L,i)=>{if(i>0){const ar=document.createElement('div');ar.className='arrow';ar.textContent='→';pb.appendChild(ar);}
+    const el=document.createElement('div');el.className='step'+(i===cur?' on':'');
+    el.innerHTML=`<div class="idx">${L.idx||String(i).padStart(2,'0')}</div><div class="ttl">${L.title}</div><div class="dsc">${L.desc}</div>`;
+    el.onclick=()=>{cur=i;buildPeel();render();};el.tabIndex=0;
+    el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();cur=i;buildPeel();render();}};pb.appendChild(el);});}
+function fillPoles(){const names=Object.keys(buildDims(D.layers[cur]));
+  document.querySelectorAll('.pole select').forEach(sel=>{const ax=sel.dataset.ax,pole=sel.dataset.pole;
+    sel.innerHTML='<option value="none">— none —</option>'+names.map(d=>`<option value="${d}">${d}</option>`).join('');
+    if(!names.includes(AX[ax][pole])&&AX[ax][pole]!=="none")AX[ax][pole]="none";
+    sel.value=AX[ax][pole];sel.onchange=()=>{AX[ax][pole]=sel.value;render();};});}
+function fillPalettes(){const sel=document.getElementById('palette');
+  sel.innerHTML=Object.entries(PALETTES).map(kv=>`<option value="${kv[0]}">${kv[1].name}</option>`).join('');sel.value=palKey;
+  sel.onchange=e=>{palKey=e.target.value;render();};}
+function fillDatasets(){const sel=document.getElementById('dataset');
+  sel.innerHTML=Object.entries(DATASETS).map(kv=>`<option value="${kv[0]}">${kv[1].name||kv[0]}</option>`).join('');sel.value=DSKEY;}
+/* only layers[].grid is truly required; fill in the rest so a sparse file still renders */
+function normalizeDS(o){
+  const g=o.layers[0].grid,nr=g.length,nc=g[0].length;
+  o.name=o.name||'untitled dataset';o.prov=o.prov||'';
+  o.rowAxis=o.rowAxis||'';o.colAxis=o.colAxis||'';
+  if(!Array.isArray(o.rowLabels))o.rowLabels=Array.from({length:nr},(_,i)=>String(i));
+  if(!Array.isArray(o.colLabels))o.colLabels=Array.from({length:nc},(_,i)=>String(i));
+  o.layers.forEach((L,i)=>{L.idx=L.idx||String(i+1).padStart(2,'0');
+    L.title=L.title||('layer '+(i+1));L.desc=L.desc||'';L.qual=L.qual||'';
+    L.verdictHTML=L.verdictHTML||'';L.verdictClass=L.verdictClass||'candidate';
+    if(!Array.isArray(L.probes))L.probes=[];});
+  return o;
+}
+/* normalize on the way in, so the dropdown and peel strip never show a missing field */
+function registerDS(key,o){DATASETS[key]=normalizeDS(o);return key;}
+function rlab(a){return D.rowLabels[a]==null?String(a):String(D.rowLabels[a]);}
+function clab(b){return D.colLabels[b]==null?String(b):String(D.colLabels[b]);}
+function loadDS(){D=normalizeDS(DATASETS[DSKEY]);cur=0;
+  document.getElementById('dsTag').textContent=D.name.split('·')[0].trim();
+  document.getElementById('prov').textContent=D.prov||'';buildPeel();fillPoles();render();}
+document.getElementById('dataset').onchange=e=>{DSKEY=e.target.value;
+  if(!DSKEY.startsWith('loaded:'))history.replaceState(null,'','#'+encodeURIComponent(DSKEY));
+  loadDS();};
+/* #dataset-key in the URL deep-links to a dataset, so a view is shareable */
+function applyHash(){const k=decodeURIComponent(location.hash.slice(1));
+  if(!k||!DATASETS[k]||k===DSKEY)return;DSKEY=k;document.getElementById('dataset').value=k;loadDS();}
+document.getElementById('isoAx').onchange=e=>{isoAx=e.target.value;render();};
+document.getElementById('labelMode').onchange=e=>{labelMode=e.target.value;render();};
+document.getElementById('gain').oninput=e=>{gain=+e.target.value;render();};
+document.getElementById('fine').oninput=e=>{fine=+e.target.value;render();};
+document.querySelectorAll('#modeSw button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('#modeSw button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();});
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(DSKEY||'dataset')+'.json';a.click();};
+document.getElementById('fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const obj=JSON.parse(rd.result);
+    if(!Array.isArray(obj.layers)||!obj.layers.length||!Array.isArray(obj.layers[0].grid))throw new Error("need {layers:[{grid:[[...]]}]}");
+    const key='loaded:'+(obj.name||f.name);DSKEY=registerDS(key,obj);fillDatasets();loadDS();document.getElementById('fileHint').textContent='loaded '+f.name;
+  }catch(err){document.getElementById('fileHint').textContent='couldn\u2019t load: '+err.message;}};rd.readAsText(f);};
+
+/* bundled datasets in data/ — fetched when the page is served over http(s).
+   opening index.html straight off disk blocks fetch, so we fall back to the file picker. */
+const BUNDLED=[{key:"gas210",url:"data/gas210_relative_path_viewer.json"}];
+async function loadBundled(){
+  let n=0;
+  for(const b of BUNDLED){
+    try{const r=await fetch(b.url);if(!r.ok)continue;const o=await r.json();
+      if(!Array.isArray(o.layers)||!o.layers.length)continue;registerDS(b.key,o);n++;
+    }catch(e){/* file:// or offline — not an error worth shouting about */}
+  }
+  if(n){fillDatasets();applyHash();}
+  else if(location.protocol==="file:")
+    document.getElementById('fileHint').textContent='bundled datasets need http — serve the folder, or pick data/*.json above';
+}
+
+for(const k in DATASETS)registerDS(k,DATASETS[k]);
+fillDatasets();fillPalettes();loadDS();applyHash();loadBundled();
+</script></body></html>
